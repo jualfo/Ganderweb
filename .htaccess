@@ -1,6 +1,10 @@
 # Gander Corporación — Apache (XAMPP y hosting con cPanel)
 
 Options -Indexes
+
+# La carpeta .git y archivos internos no se sirven
+RedirectMatch 404 /\.git
+RedirectMatch 404 /(README\.md|\.gitignore)$
 DirectoryIndex index.html
 ErrorDocument 404 /404.html
 AddDefaultCharset UTF-8
