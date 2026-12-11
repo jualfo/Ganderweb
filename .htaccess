@@ -13,11 +13,13 @@ AddType image/svg+xml .svg
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # --- Activar en producción (no en localhost) ---
-  # Forzar HTTPS y dominio sin www
-  # RewriteCond %{HTTPS} off [OR]
-  # RewriteCond %{HTTP_HOST} ^www\. [NC]
-  # RewriteRule ^ https://gandercorp.com%{REQUEST_URI} [L,R=301]
+  # Producción: gandercorp.com siempre con https y sin www.
+  # Solo actúa en ese dominio; el subdominio de pruebas no se toca.
+  RewriteCond %{HTTP_HOST} ^www\.gandercorp\.com$ [NC]
+  RewriteRule ^ https://gandercorp.com%{REQUEST_URI} [L,R=301]
+  RewriteCond %{HTTP_HOST} ^gandercorp\.com$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://gandercorp.com%{REQUEST_URI} [L,R=301]
 
   # /index.html -> /
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
