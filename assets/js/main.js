@@ -261,7 +261,7 @@ document.querySelectorAll('[data-carousel]').forEach(root => {
   let touchEnd = 0;
   track.addEventListener('touchstart', () => { clearTimeout(touchEnd); touching = true; sync(); }, { passive: true });
   track.addEventListener('touchend', () => { touchEnd = setTimeout(() => { touching = false; sync(); }, AUTOPLAY_MS); }, { passive: true });
-  root.addEventListener('focusin', e => { if (e.target !== toggle) { focused = true; sync(); } });
+  root.addEventListener('focusin', e => { focused = e.target !== toggle; sync(); });
   root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) { focused = false; sync(); } });
   document.addEventListener('visibilitychange', sync);
   if ('IntersectionObserver' in window) {
