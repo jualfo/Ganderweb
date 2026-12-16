@@ -54,13 +54,13 @@ El formulario en XAMPP redirige con `?error=envio` porque `mail()` no tiene serv
 
 Tomados de fuentes públicas (Facebook, Waze, Páginas Amarillas):
 - Dirección: Av. Jacobo Majluta, Local 24, Plaza Comercial Las Bienaventuranzas, Ciudad Modelo, Santo Domingo Norte.
-- Teléfono 809-287-8642, correo info@gandercorp.com, horario L–V 9:00–18:00 y sábado 9:00–13:00.
+- Teléfono 809-373-5672, WhatsApp 809-405-9022, correo info@gandercorp.com, horario L–V 9:00–18:00 y sábado 9:00–13:00.
 
 Redactados para esta versión y **pendientes de validar**:
 - La lista de tareas dentro de «Administración de condominios» y «Mantenimiento general».
 - Los cuatro pasos de «Cómo trabajamos».
 - Zona de servicio («Gran Santo Domingo») y si se puede contratar solo mantenimiento.
-- Si el 809-287-8642 tiene WhatsApp (se podría añadir un botón).
+- Las descripciones de Plomería, Jardinería, Pozos sépticos y Cámaras de seguridad.
 
 ## Figuras propias (assets/js/figuras-gander.js)
 
@@ -71,6 +71,10 @@ Redactados para esta versión y **pendientes de validar**:
 | `piscina` | Áreas sociales y piscinas | Ondas en el agua donde pasa el puntero |
 | `fumigacion` | Fumigación | La lanza apunta al puntero; la niebla elimina las plagas |
 | `acceso` | Seguridad | El carro avanza; la barrera se levanta y lo deja pasar |
+| `plomeria` | Plomería | El nivel del agua en el tinaco sigue la altura del puntero |
+| `jardineria` | Jardinería | La planta bajo el puntero crece; las vecinas se inclinan un poco |
+| `septico` | Pozos sépticos | La tapa del registro bajo el puntero se levanta para la limpieza |
+| `camaras` | Cámaras de seguridad | La cámara gira en su poste para vigilar donde está el puntero |
 | `junta` | Cómo trabajamos | Quien toca el puntero se levanta y presenta gráficas en el proyector |
 
 Para usar una en otra parte: `<div class="hl hl--light" data-custom="piscina"></div>` (o `hl--dark` sobre fondo marino).

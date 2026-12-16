@@ -154,7 +154,7 @@ async function mountFigure(el) {
 /* Figuras propias de Gander (motor de Hairline): se cargan aparte */
 async function mountOwn(el) {
   try {
-    const { mountCustom } = await import('./figuras-gander.js?v=3');
+    const { mountCustom } = await import('./figuras-gander.js?v=4');
     await mountCustom(el, el.dataset.custom, { play: true });
     el.classList.add('is-live');
   } catch {
@@ -183,6 +183,53 @@ if (!saveData) {
   if (document.readyState === 'complete') start();
   else addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300)), { once: true });
 }
+
+/* ---------- Carrusel de servicios (3 a la vez en escritorio) ---------- */
+document.querySelectorAll('[data-carousel]').forEach(root => {
+  const track = root.querySelector('[data-carousel-track]');
+  const prev = root.querySelector('[data-carousel-prev]');
+  const next = root.querySelector('[data-carousel-next]');
+  if (!track) return;
+  const items = [...track.children];
+  const dots = document.createElement('div');
+  dots.className = 'carousel-dots';
+  track.after(dots);
+  const step = () => (items[1] ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth);
+  const perView = () => Math.max(1, Math.round(track.clientWidth / step()));
+  const pages = () => Math.max(1, items.length - perView() + 1);
+  const index = () => Math.round(track.scrollLeft / step());
+  const go = i => track.scrollTo({ left: Math.max(0, Math.min(i, pages() - 1)) * step(), behavior: reduceMotion ? 'auto' : 'smooth' });
+  const buildDots = () => {
+    dots.replaceChildren();
+    const n = pages();
+    dots.hidden = n < 2;
+    for (let i = 0; i < n; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Ir al servicio ${i + 1}`);
+      b.addEventListener('click', () => go(i));
+      dots.append(b);
+    }
+  };
+  const update = () => {
+    const i = index(), max = track.scrollWidth - track.clientWidth - 2;
+    if (prev) prev.disabled = track.scrollLeft <= 2;
+    if (next) next.disabled = track.scrollLeft >= max;
+    [...dots.children].forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+  };
+  prev?.addEventListener('click', () => go(index() - 1));
+  next?.addEventListener('click', () => go(index() + 1));
+  track.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(index() + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }
+  });
+  let raf = 0;
+  track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+  let lastPages = 0;
+  const refresh = () => { if (pages() !== lastPages) { lastPages = pages(); buildDots(); } update(); };
+  if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(track); else addEventListener('resize', refresh);
+  refresh();
+});
 
 /* ---------- Resultado del formulario ---------- */
 const params = new URLSearchParams(location.search);
