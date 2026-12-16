@@ -399,6 +399,8 @@
   }
   .more-list.carousel::-webkit-scrollbar { display: none; }
   .more-list.carousel > .mini { scroll-snap-align: start; }
+  /* El motor de Hairline pone touch-action: pan-y; en el carrusel hay que poder deslizar en horizontal */
+  .more-list.carousel [data-hairline] { touch-action: pan-x pan-y !important; }
   .more-list.carousel:focus-visible { outline-offset: 2px; }
   .carousel-dots { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
   .carousel-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--blue-100); cursor: pointer; transition: width var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease); }

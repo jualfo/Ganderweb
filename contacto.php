@@ -50,7 +50,8 @@ $mensaje     = campo('mensaje', 3000);
 
 $servicios = [
     'Administración de condominio', 'Mantenimiento general', 'Áreas sociales y piscinas',
-    'Fumigación', 'Seguridad e iluminación exterior', 'Otro',
+    'Fumigación', 'Seguridad e iluminación exterior', 'Plomería', 'Jardinería',
+    'Pozos sépticos', 'Cámaras de seguridad', 'Otro',
 ];
 if (!in_array($servicio, $servicios, true)) {
     $servicio = 'Otro';
