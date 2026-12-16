@@ -38,9 +38,9 @@
   <!-- Astryx (Meta, MIT): tokens del tema neutral y la fuente Figtree -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@astryxdesign/theme-neutral@0.7.18/fonts.css" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@astryxdesign/theme-neutral@0.7.18/dist/theme.css" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=5">
+  <link rel="stylesheet" href="assets/css/styles.css?v=6">
   <link rel="modulepreload" href="assets/js/spotlight-card.js?v=3">
-  <script type="module" src="assets/js/main.js?v=4"></script>
+  <script type="module" src="assets/js/main.js?v=5"></script>
 
   <script type="application/ld+json">
   {
@@ -143,6 +143,8 @@
     <symbol id="i-tank" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
     <symbol id="i-cctv" viewBox="0 0 24 24"><path d="M16.8 12h3.6a1 1 0 0 1 .9 1.4l-2 4.1a1 1 0 0 1-1.7.1l-2.1-3"/><path d="M17.1 9a1 1 0 0 1 .4 1.4l-3.1 6.2a1 1 0 0 1-1.3.4l-9.5-4.7a2.9 2.9 0 0 1-1.3-3.9l1.4-2.8a2.9 2.9 0 0 1 3.9-1.3z"/><path d="M2 19h3.8a2 2 0 0 0 1.8-1.1L9 15M2 21v-4M7 9h.01"/></symbol>
     <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.2 8.6c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.4c.1.3 0 .5-.1.7l-.5.6c.5 1 1.3 1.8 2.3 2.3l.6-.5c.2-.2.4-.2.7-.1l1.4.6c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-1.6.9-4.4-.3-5.8-1.8-1.4-1.4-2.6-4.1-1.7-5.9z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
   </svg>
@@ -268,6 +270,7 @@
               <h3 id="titulo-mas">También hacemos</h3>
               <div class="carousel-nav">
                 <button class="carousel-btn carousel-btn--prev" type="button" data-carousel-prev aria-controls="mas-servicios" aria-label="Servicios anteriores"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                <button class="carousel-btn carousel-btn--toggle" type="button" data-carousel-toggle aria-controls="mas-servicios" aria-pressed="false" aria-label="Pausar el carrusel"><svg class="icon i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="icon i-play" aria-hidden="true"><use href="#i-play"/></svg></button>
                 <button class="carousel-btn" type="button" data-carousel-next aria-controls="mas-servicios" aria-label="Más servicios"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
               </div>
             </div>

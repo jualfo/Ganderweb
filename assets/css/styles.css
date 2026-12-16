@@ -389,6 +389,9 @@
   .carousel-btn:disabled { opacity: 0.4; cursor: default; }
   .carousel-btn .icon { width: 20px; height: 20px; }
   .carousel-btn--prev .icon { transform: scaleX(-1); }
+  .carousel-btn--toggle .i-play, .carousel-btn--toggle[aria-pressed="true"] .i-pause { display: none; }
+  .carousel-btn--toggle[aria-pressed="true"] .i-play { display: block; }
+  .carousel-btn--toggle .icon { width: 16px; height: 16px; }
   .more-list.carousel {
     --gap: 20px; --per: 1.12;
     display: grid; grid-auto-flow: column; grid-template-columns: none;
