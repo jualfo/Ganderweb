@@ -376,6 +376,42 @@
   .mini:hover .icon-tile { background: var(--navy); color: #fff; transform: rotate(-6deg); }
   .services .more { padding: 8px 0 0; }
 
+  /* Carrusel de «También hacemos»: 1 tarjeta en móvil, 2 en tableta, 3 en escritorio */
+  .more-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .carousel-nav { display: flex; gap: 8px; }
+  .carousel-btn {
+    display: inline-grid; place-items: center; width: 44px; height: 44px;
+    border-radius: 999px; border: 1px solid var(--color-border); background: #fff; color: var(--navy);
+    cursor: pointer; box-shadow: var(--shadow-card);
+    transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), opacity var(--duration-fast) var(--ease);
+  }
+  .carousel-btn:hover:not(:disabled) { background: var(--navy); color: #fff; }
+  .carousel-btn:disabled { opacity: 0.4; cursor: default; }
+  .carousel-btn .icon { width: 20px; height: 20px; }
+  .carousel-btn--prev .icon { transform: scaleX(-1); }
+  .carousel-btn--toggle .i-play, .carousel-btn--toggle[aria-pressed="true"] .i-pause { display: none; }
+  .carousel-btn--toggle[aria-pressed="true"] .i-play { display: block; }
+  .carousel-btn--toggle .icon { width: 16px; height: 16px; }
+  .more-list.carousel {
+    --gap: 20px; --per: 1.12;
+    display: grid; grid-auto-flow: column; grid-template-columns: none;
+    grid-auto-columns: calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));
+    gap: var(--gap); overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: 4px; scroll-behavior: smooth; scrollbar-width: none;
+    padding: 4px 4px 12px; margin: -4px -4px 0;
+  }
+  .more-list.carousel::-webkit-scrollbar { display: none; }
+  .more-list.carousel > .mini { scroll-snap-align: start; }
+  /* El motor de Hairline pone touch-action: pan-y; en el carrusel hay que poder deslizar en horizontal */
+  .more-list.carousel [data-hairline] { touch-action: pan-x pan-y !important; }
+  .more-list.carousel:focus-visible { outline-offset: 2px; }
+  .carousel-dots { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
+  .carousel-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--blue-100); cursor: pointer; transition: width var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease); }
+  .carousel-dots button[aria-current="true"] { width: 22px; background: var(--blue); }
+  @media (min-width: 640px) { .more-list.carousel { --per: 2; } }
+  @media (min-width: 1024px) { .more-list.carousel { --per: 3; } }
+  @media (prefers-reduced-motion: reduce) { .more-list.carousel { scroll-behavior: auto; } }
+
   @media (min-width: 760px) {
     .services { grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .services .card--lead { grid-column: span 7; padding: 32px; }

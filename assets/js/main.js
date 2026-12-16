@@ -154,7 +154,7 @@ async function mountFigure(el) {
 /* Figuras propias de Gander (motor de Hairline): se cargan aparte */
 async function mountOwn(el) {
   try {
-    const { mountCustom } = await import('./figuras-gander.js?v=3');
+    const { mountCustom } = await import('./figuras-gander.js?v=4');
     await mountCustom(el, el.dataset.custom, { play: true });
     el.classList.add('is-live');
   } catch {
@@ -183,6 +183,92 @@ if (!saveData) {
   if (document.readyState === 'complete') start();
   else addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300)), { once: true });
 }
+
+/* ---------- Carrusel de servicios (3 a la vez en escritorio, autoplay en bucle) ----------
+   Avanza solo cada 4 s y al final vuelve al principio. Se detiene mientras el ratón está encima,
+   mientras se toca o se usa con el teclado, cuando no está en pantalla y con «reducir movimiento».
+   El botón de pausa lo detiene del todo hasta que se vuelva a pulsar. */
+const AUTOPLAY_MS = 4000;
+document.querySelectorAll('[data-carousel]').forEach(root => {
+  const track = root.querySelector('[data-carousel-track]');
+  const prev = root.querySelector('[data-carousel-prev]');
+  const next = root.querySelector('[data-carousel-next]');
+  const toggle = root.querySelector('[data-carousel-toggle]');
+  if (!track) return;
+  const items = [...track.children];
+  const dots = document.createElement('div');
+  dots.className = 'carousel-dots';
+  track.after(dots);
+  const step = () => (items[1] ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth);
+  const perView = () => Math.max(1, Math.round(track.clientWidth / step()));
+  const pages = () => Math.max(1, items.length - perView() + 1);
+  const index = () => Math.min(pages() - 1, Math.round(track.scrollLeft / step()));
+  // En bucle: después del último vuelve al primero, y antes del primero va al último
+  const go = i => {
+    const n = pages();
+    track.scrollTo({ left: (((i % n) + n) % n) * step(), behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+  const buildDots = () => {
+    dots.replaceChildren();
+    const n = pages();
+    dots.hidden = n < 2;
+    for (let i = 0; i < n; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Ir al servicio ${i + 1}`);
+      b.addEventListener('click', () => go(i));
+      dots.append(b);
+    }
+  };
+  const update = () => {
+    const i = index();
+    [...dots.children].forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+  };
+  prev?.addEventListener('click', () => { go(index() - 1); restart(); });
+  next?.addEventListener('click', () => { go(index() + 1); restart(); });
+  track.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(index() + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }
+  });
+  let raf = 0;
+  track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+  let lastPages = 0;
+  const refresh = () => { if (pages() !== lastPages) { lastPages = pages(); buildDots(); } update(); };
+  if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(track); else addEventListener('resize', refresh);
+  refresh();
+
+  /* Autoplay */
+  let timer = 0, hovering = false, touching = false, focused = false, visible = false, paused = reduceMotion;
+  const running = () => !paused && !hovering && !touching && !focused && visible && !document.hidden && pages() > 1;
+  const tick = () => go(index() + 1);
+  const sync = () => {
+    clearInterval(timer); timer = 0;
+    if (running()) timer = setInterval(tick, AUTOPLAY_MS);
+    root.classList.toggle('is-playing', !!timer);
+  };
+  const restart = () => sync();
+  const setPaused = v => {
+    paused = v;
+    if (toggle) {
+      toggle.setAttribute('aria-pressed', String(v));
+      toggle.setAttribute('aria-label', v ? 'Reanudar el carrusel' : 'Pausar el carrusel');
+    }
+    sync();
+  };
+  toggle?.addEventListener('click', () => setPaused(!paused));
+  root.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hovering = true; sync(); } });
+  root.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hovering = false; sync(); } });
+  let touchEnd = 0;
+  track.addEventListener('touchstart', () => { clearTimeout(touchEnd); touching = true; sync(); }, { passive: true });
+  track.addEventListener('touchend', () => { touchEnd = setTimeout(() => { touching = false; sync(); }, AUTOPLAY_MS); }, { passive: true });
+  root.addEventListener('focusin', e => { focused = e.target !== toggle; sync(); });
+  root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) { focused = false; sync(); } });
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.3 }).observe(track);
+  } else { visible = true; }
+  setPaused(paused);
+});
 
 /* ---------- Resultado del formulario ---------- */
 const params = new URLSearchParams(location.search);

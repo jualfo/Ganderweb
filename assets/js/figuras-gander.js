@@ -8,6 +8,10 @@
  *   piscina      Áreas sociales: el agua se mueve en ondas donde pasa el puntero.
  *   fumigacion   Fumigación: la lanza apunta al puntero y la niebla elimina las plagas.
  *   acceso       Seguridad: el carro avanza y la barrera se levanta para dejarlo pasar.
+ *   plomeria     Plomería: el nivel del agua en el tinaco sigue la altura del puntero.
+ *   jardineria   Jardinería: la planta que toca el puntero crece por encima de las demás.
+ *   septico      Pozos sépticos: la tapa del registro que toca el puntero se levanta.
+ *   camaras      Cámaras: la cámara gira en su poste para vigilar donde está el puntero.
  *   junta        Cómo trabajamos: una junta de ocho; quien toca el puntero se levanta y presenta.
  *
  * Uso: mountCustom(elemento, 'nombre') carga el motor la primera vez y monta la figura.
@@ -414,6 +418,241 @@ function defineAll(HL) {
       return { set: v => { OPEN = v; }, destroy: bag.dispose };
     }
     hairline({ name: 'acceso', means: 'Un control de acceso: el carro avanza con el puntero y la barrera se levanta para dejarlo pasar.', rules: [1, 5, 8, 9], range: [0.8, 1, 1], tour: [[140, 215], [230, 178], [300, 145], null], mount });
+  }
+
+  /* ---------- plomeria ---------- */
+  {
+    function mount({ stage, svg, read }, value) {
+      const bag = disposer();
+      let FILL = value;
+      const R = 24, Z0 = 34, Z1 = 78;
+      const C = Cam(45, 0.5, 1.95);
+      fit(C, [[-46, -46, -5], [46, 46, -5], [46, -46, -5], [-46, 46, -5], [0, 0, Z1 + 6]], 200, 170);
+      const P = proj(C), front = facing(C);
+      const g = mk('g', {}, svg);
+      const [pr, pi] = rings(-46, -46, 46, 46, 10, 2);
+      put(solid(g), prism(P, front, pr, pi, -5, 0));
+      // base de cuatro patas: las de atrás primero
+      for (const [x, y] of [[-18, -18], [18, -18], [-18, 18], [18, 18]]) put(solid(g), prism(P, front, shift(circ(2.4, 12), x, y), shift(circ(1.7, 12), x, y), 0, Z0 - 3));
+      const [br, bi] = rings(-24, -24, 24, 24, 4, 1.2);
+      put(solid(g), prism(P, front, br, bi, Z0 - 3, Z0));
+      // bomba y tubería de subida
+      const [qr, qi] = rings(26, 18, 40, 34, 3, 1);
+      put(solid(g), prism(P, front, qr, qi, 0, 11));
+      put(solid(g), prism(P, front, shift(circ(2.2, 12), 33, 14), shift(circ(1.5, 12), 33, 14), 11, Z1 - 4));
+      const ring = circ(R, 32), inner = circ(R - 1.4, 32), face = run(ring, front);
+      const tank = solid(g); put(tank, prism(P, front, ring, inner, Z0, Z1));
+      put(solid(g), prism(P, front, circ(9, 20), circ(7.8, 20), Z1, Z1 + 4));
+      const water = mk('path', { class: 'nf' }, tank.g);
+      const lvl = spring(0.55);
+      let active = false, drawn = NaN;
+      const draw = () => {
+        if (lvl.x === drawn) return; drawn = lvl.x;
+        const z = Z0 + 2 + clamp(lvl.x, 0, 1) * (Z1 - Z0 - 4);
+        water.setAttribute('d', open(ringAt(P, face, z)) + open(ringAt(P, face, z - 1.6)));
+      };
+      water.classList.add('hi');
+      const B = register(stage, dt => { const m = stepS(lvl, dt); draw(); tank.sil.classList.toggle('hi', active); return m; });
+      bag.add(B.unregister);
+      const top = P(0, 0, Z1)[1], bot = P(0, 0, Z0)[1];
+      bag.add(pointer(stage, {
+        move: p => {
+          const t = clamp((bot - p[1]) / (bot - top), 0.05, 1) * FILL;
+          lvl.t = clamp(t, 0.05, 1); active = true; B.wake();
+          read.textContent = `${Math.round(lvl.t * 100)}%`;
+        },
+        leave: () => { lvl.t = 0.55; active = false; read.textContent = 'rest'; B.wake(); },
+      }));
+      bag.add(() => svg.replaceChildren());
+      return { set: v => { FILL = v; }, destroy: bag.dispose };
+    }
+    hairline({ name: 'plomeria', means: 'Un tinaco sobre su base: el nivel del agua sube y baja con la altura del puntero.', rules: [3, 5, 9], range: [0.8, 1, 1], tour: [[200, 90], [200, 200], [200, 130], null], mount });
+  }
+
+  /* ---------- jardineria ---------- */
+  {
+    const PL = [[-28, -30, 13, 34], [10, -32, 10, 26], [36, -6, 11, 30], [-34, 6, 10, 24], [2, 2, 14, 40], [-8, 34, 11, 28], [30, 30, 9, 22]];
+    function mount({ stage, svg, read }, value) {
+      const bag = disposer();
+      let GROW = value;
+      const C = Cam(45, 0.5, 1.75);
+      fit(C, [[-52, -52, -6], [52, 52, -6], [52, -52, -6], [-52, 52, -6], [0, 0, 60]], 200, 170);
+      const P = proj(C), front = facing(C);
+      const g = mk('g', {}, svg);
+      const [pr, pi] = rings(-52, -52, 52, 52, 12, 2);
+      put(solid(g), prism(P, front, pr, pi, -6, 0));
+      const [er, ei] = rings(-46, -46, 46, 46, 9, 1.4);
+      mk('path', { class: 'nf lo', d: open(ringAt(P, run(er, front), 0)) }, g);
+      // de atrás hacia delante (quien mira está en +x +y)
+      const ps = PL.map(([x, y, r, h], k) => ({ k, x, y, r, h0: h, tw: tween(h), drawn: NaN }))
+        .sort((a, b) => a.x + a.y - (b.x + b.y));
+      ps.forEach(p => {
+        p.trunk = solid(g); p.crown = solid(g); p.top = solid(g);
+        p.ring = shift(circ(p.r, 24), p.x, p.y); p.inner = shift(circ(p.r - 1.2, 24), p.x, p.y);
+        p.ring2 = shift(circ(p.r * 0.62, 20), p.x, p.y); p.inner2 = shift(circ(p.r * 0.62 - 1.2, 20), p.x, p.y);
+      });
+      let pick = null;
+      const draw = (p, now) => {
+        const h = tval(p.tw, now);
+        if (h === p.drawn) return; p.drawn = h;
+        // tronco y copa en dos niveles: la de abajo ancha, la de arriba más estrecha
+        const zt = h * 0.34, zm = zt + (h - zt) * 0.58;
+        put(p.trunk, prism(P, front, shift(circ(2.2, 12), p.x, p.y), shift(circ(1.5, 12), p.x, p.y), 0, zt));
+        put(p.crown, prism(P, front, p.ring, p.inner, zt, zm));
+        put(p.top, prism(P, front, p.ring2, p.inner2, zm, h));
+      };
+      const B = register(stage, (dt, now) => { let m = false; ps.forEach(p => { draw(p, now); if (!tdone(p.tw, now)) m = true; }); return m; });
+      bag.add(B.unregister);
+      const tallest = ps.reduce((a, b) => (b.h0 > a.h0 ? b : a));
+      const retarget = () => {
+        const now = performance.now();
+        ps.forEach(p => {
+          const d = pick ? Math.hypot(p.x - pick.x, p.y - pick.y) : 0;
+          tset(p.tw, !pick ? p.h0 : p === pick ? p.h0 + 22 * GROW : p.h0 * 0.9, now, d * 3);
+          const on = p === (pick ?? tallest);
+          p.crown.sil.classList.toggle('hi', on); p.top.sil.classList.toggle('hi', on);
+        });
+        read.textContent = pick ? `planta ${pick.k + 1}` : 'rest';
+        B.wake();
+      };
+      const hit = q => {
+        let best = null, bd = 24;
+        for (const p of ps) {
+          const a = P(p.x, p.y, 0), t = P(p.x, p.y, p.h0);
+          const u = clamp(((q[0] - a[0]) * (t[0] - a[0]) + (q[1] - a[1]) * (t[1] - a[1])) / ((t[0] - a[0]) ** 2 + (t[1] - a[1]) ** 2 || 1), 0, 1);
+          const d = Math.hypot(q[0] - (a[0] + u * (t[0] - a[0])), q[1] - (a[1] + u * (t[1] - a[1])));
+          if (d < bd) { bd = d; best = p; }
+        }
+        return best;
+      };
+      bag.add(pointer(stage, {
+        move: q => { const h = hit(q); if (h && h !== pick) { pick = h; retarget(); } },
+        leave: () => { pick = null; retarget(); },
+      }));
+      retarget();
+      bag.add(() => svg.replaceChildren());
+      return { set: v => { GROW = v; retarget(); }, destroy: bag.dispose };
+    }
+    hairline({ name: 'jardineria', means: 'Un jardín de arbustos: la planta que toca el puntero crece por encima de las demás.', rules: [1, 2, 5, 9], range: [0.6, 1, 1.4], tour: [[200, 120], [120, 170], [290, 200], null], mount });
+  }
+
+  /* ---------- septico ---------- */
+  {
+    function mount({ stage, svg, read }, value) {
+      const bag = disposer();
+      let LIFT = value;
+      const H = 30, LIDS = [[-24, 0], [26, 0]];
+      const C = Cam(45, 0.5, 1.9);
+      fit(C, [[-66, -40, -5], [66, 40, -5], [66, -40, -5], [-66, 40, -5], [0, 0, H + 26]], 200, 176);
+      const P = proj(C), front = facing(C);
+      const g = mk('g', {}, svg);
+      const [gr, gi] = rings(-66, -40, 66, 40, 10, 2);
+      put(solid(g), prism(P, front, gr, gi, -5, 0));
+      // tubo de entrada y de salida
+      put(solid(g), prism(P, front, shift(circ(3, 14), -60, 0), shift(circ(2.2, 14), -60, 0), 0, H - 6));
+      const [tr, ti] = rings(-52, -26, 52, 26, 5, 1.4);
+      const tank = solid(g); put(tank, prism(P, front, tr, ti, 0, H));
+      const face = run(tr, front);
+      // tabique entre cámaras y nivel en la cara visible
+      mk('path', { class: 'nf dash', d: seg(P(2, 26, 1), P(2, 26, H - 1)) + seg(P(52, 2, 1), P(52, 2, H - 1)) }, tank.g);
+      mk('path', { class: 'nf lo', d: open(ringAt(P, face, H * 0.55)) }, tank.g);
+      put(solid(g), prism(P, front, shift(circ(3, 14), 60, 0), shift(circ(2.2, 14), 60, 0), 0, H - 10));
+      const lids = LIDS.map(([x, y], k) => {
+        const neck = solid(g), lid = solid(g);
+        return { k, x, y, neck, lid, tw: tween(0), drawn: NaN };
+      });
+      lids.forEach(l => put(l.neck, prism(P, front, shift(circ(10, 24), l.x, l.y), shift(circ(8.8, 24), l.x, l.y), H, H + 3)));
+      let pick = null;
+      const draw = (l, now) => {
+        const t = tval(l.tw, now);
+        if (t === l.drawn) return; l.drawn = t;
+        const z = H + 3 + t * 16;
+        put(l.lid, prism(P, front, shift(circ(11, 24), l.x, l.y), shift(circ(9.8, 24), l.x, l.y), z, z + 2.5));
+      };
+      const B = register(stage, (dt, now) => { let m = false; lids.forEach(l => { draw(l, now); if (!tdone(l.tw, now)) m = true; }); return m; });
+      bag.add(B.unregister);
+      const retarget = () => {
+        const now = performance.now();
+        lids.forEach(l => { tset(l.tw, l === pick ? LIFT : 0, now, 0); l.lid.sil.classList.toggle('hi', l === pick); });
+        tank.sil.classList.toggle('hi', !pick);
+        read.textContent = pick ? `registro ${pick.k + 1}` : 'rest';
+        B.wake();
+      };
+      bag.add(pointer(stage, {
+        move: p => {
+          const w = unproj(C, p[0], p[1], H);
+          const h = w[0] < 2 ? lids[0] : lids[1];
+          if (Math.abs(w[1]) > 44 || Math.abs(w[0]) > 70) { if (pick) { pick = null; retarget(); } return; }
+          if (h !== pick) { pick = h; retarget(); }
+        },
+        leave: () => { pick = null; retarget(); },
+      }));
+      retarget();
+      bag.add(() => svg.replaceChildren());
+      return { set: v => { LIFT = v; retarget(); }, destroy: bag.dispose };
+    }
+    hairline({ name: 'septico', means: 'Un pozo séptico de dos cámaras: la tapa del registro que toca el puntero se levanta para la limpieza.', rules: [1, 5, 9], range: [0.6, 1, 1.3], tour: [[150, 150], [260, 140], null], mount });
+  }
+
+  /* ---------- camaras ---------- */
+  {
+    function mount({ stage, svg, read }, value) {
+      const bag = disposer();
+      let FOV = value;
+      const ZC = 58, REACH = 62;
+      const C = Cam(45, 0.5, 1.9);
+      fit(C, [[-56, -56, -5], [56, 56, -5], [56, -56, -5], [-56, 56, -5], [0, 0, ZC + 12]], 200, 172);
+      const P = proj(C), front = facing(C);
+      const g = mk('g', {}, svg);
+      const [pr, pi] = rings(-56, -56, 56, 56, 10, 2);
+      put(solid(g), prism(P, front, pr, pi, -5, 0));
+      // dos carros estacionados para tener algo que vigilar
+      for (const [x, y] of [[-40, 14], [14, -42]]) {
+        const [r0, i0] = x < 0 ? rings(x, y, x + 20, y + 34, 5, 1.2) : rings(x, y, x + 34, y + 20, 5, 1.2);
+        put(solid(g), prism(P, front, r0, i0, 0, 9));
+      }
+      const cone = mk('path', { class: 'nf dash' }, g);
+      const spot = mk('path', { class: 'nf' }, g);
+      put(solid(g), prism(P, front, circ(5, 16), circ(4, 16), 0, 2));
+      put(solid(g), prism(P, front, circ(2.4, 14), circ(1.7, 14), 2, ZC - 2));
+      const body = solid(g), lens = solid(g);
+      const [cr, ci] = rings(-6, -6.5, 22, 6.5, 3, 1.1);
+      const ang = spring(rad(45));
+      let active = false, drawn = NaN;
+      const draw = () => {
+        const a = ang.x;
+        if (a === drawn) return; drawn = a;
+        put(body, prism(P, front, rot(cr, a), rot(ci, a), ZC - 2, ZC + 8));
+        const lx = Math.cos(a) * 22, ly = Math.sin(a) * 22;
+        put(lens, prism(P, front, shift(circ(4.2, 16), lx, ly), shift(circ(3.2, 16), lx, ly), ZC - 1, ZC + 7));
+        const w = 0.38 * FOV, pts = [];
+        for (let k = 0; k <= 10; k++) { const t = a - w + (2 * w * k) / 10; pts.push(P(Math.cos(t) * REACH, Math.sin(t) * REACH, 0)); }
+        const base = P(0, 0, 0);
+        cone.setAttribute('d', seg(base, pts[0]) + seg(base, pts[10]) + pts.slice(1).map((q, k) => seg(pts[k], q)).join(''));
+        const s = P(Math.cos(a) * REACH * 0.7, Math.sin(a) * REACH * 0.7, 0);
+        spot.setAttribute('d', seg([s[0] - 4, s[1]], [s[0] + 4, s[1]]) + seg([s[0], s[1] - 2.5], [s[0], s[1] + 2.5]));
+        body.sil.classList.toggle('hi', active);
+        lens.sil.classList.toggle('hi', !active);
+        spot.classList.toggle('hi', active);
+      };
+      const B = register(stage, dt => { const m = stepS(ang, dt); draw(); return m; });
+      bag.add(B.unregister);
+      bag.add(pointer(stage, {
+        move: p => {
+          const w = unproj(C, p[0], p[1], 0);
+          if (Math.hypot(w[0], w[1]) < 8) return;
+          let t = Math.atan2(w[1], w[0]);
+          while (t - ang.t > Math.PI) t -= 2 * Math.PI;
+          while (t - ang.t < -Math.PI) t += 2 * Math.PI;
+          ang.t = t; active = true; drawn = NaN; B.wake();
+          read.textContent = `${Math.round((((t * 180) / Math.PI) % 360 + 360) % 360)}°`;
+        },
+        leave: () => { ang.t = rad(45); active = false; drawn = NaN; read.textContent = 'rest'; B.wake(); },
+      }));
+      bag.add(() => svg.replaceChildren());
+      return { set: v => { FOV = v; drawn = NaN; B.wake(); }, destroy: bag.dispose };
+    }
+    hairline({ name: 'camaras', means: 'Una cámara de seguridad en su poste: gira para vigilar donde está el puntero.', rules: [3, 5, 8, 9], range: [0.7, 1, 1.3], tour: [[300, 220], [110, 220], [200, 260], null], mount });
   }
 
   /* ---------- junta ---------- */
